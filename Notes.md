@@ -23,3 +23,11 @@
 * **Ce que j'ai trouvé :** Les tests d'intégration (`*IT.java`) sont conditionnés par la variable `MEDIATHEQUE_DB_URL` et nécessitent une instance PostgreSQL 17 active.
 * **Ce que j'ai changé :** Ajout du job `tests-integration` dans `ci.yml` dépendant de `tests-unitaires` (`needs`), avec un conteneur de service `postgres:17` équipé d'un health check `pg_isready`, et exécution via `./mvnw -B verify -DskipUTs`.
 * **Pourquoi / Ce qui m'a surpris :** Tester contre un vrai PostgreSQL garantit la fidélité SQL par rapport à la production. En revanche, si `MEDIATHEQUE_DB_URL` est supprimée par erreur, les tests passent en `Skipped` et le job reste vert sans alerter.
+
+## MED-105 — Quality gate sécurité Trivy et protection de main
+
+* **Ce que j'ai trouvé :** Trivy a détecté la faille critique **CVE-2022-42889** (*Text4Shell*) sur `commons-text:1.9` (exposé via l'interpolation de chaînes si des données externes passent dans `StringSubstitutor`).
+* **Ce que j'ai changé :** Ajout du job `securite` avec `trivy-action` (épinglée par SHA de commit), montée de `commons-text` vers `1.10.0` dans `pom.xml`, et activation d'un *branch ruleset* sur `main` exigeant une PR et les checks au vert.
+* **Pourquoi / Ce qui m'a surpris :** Sans protection de branche, une CI rouge reste purement informative et n'empêche pas de merger du code cassé ou vulnérable sur `main`.
+
+![Preuve blocage merge PR rouge](docs/preuve-ruleset.png)
