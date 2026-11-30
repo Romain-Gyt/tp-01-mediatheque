@@ -9,3 +9,10 @@
 * **Ce que j'ai trouvé :** Sur Ubuntu, `GrilleTarifaireTest` échoue (`Configuration introuvable dans le classpath : /penalites.properties`) car le fichier dans `src/main/resources/` comportait une majuscule.
 * **Ce que j'ai changé :** Ajout du workflow `.github/workflows/ci.yml` (Java 21 Temurin sur `ubuntu-latest`) et renommage du fichier en minuscules (`penalites.properties`) en deux étapes via `git mv` et un fichier temporaire.
 * **Pourquoi / Ce qui m'a surpris :** Windows étant insensible à la casse, le bug passait inaperçu en local depuis juin et Git ignorait un simple renommage de majuscule sans passer par un nom intermédiaire.
+
+
+## MED-103 — Suppression des tests flaky avec java.time.Clock
+
+* **Ce que j'ai trouvé :** `ServiceEmprunt` utilisait `LocalDate.now()`, ce qui faisait échouer les 3 tests de durée tous les dimanches et lundis (les durées de 7, 14 et 21 jours retombant sur un jour de fermeture reporté au mardi).
+* **Ce que j'ai changé :** Injection d'une `java.time.Clock` dans `ServiceEmprunt` (avec `Clock.systemDefaultZone()` par défaut), utilisation d'une `Clock.fixed` sur un jeudi dans `ServiceEmpruntTest`, et ajout d'un test dédié pour un emprunt effectué un lundi.
+* **Pourquoi / Ce qui m'a surpris :** Le comportement métier était déjà bon, mais l'appel direct à l'horloge système rendait les tests non déterministes selon le jour de la semaine.
