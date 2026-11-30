@@ -16,3 +16,10 @@
 * **Ce que j'ai trouvé :** `ServiceEmprunt` utilisait `LocalDate.now()`, ce qui faisait échouer les 3 tests de durée tous les dimanches et lundis (les durées de 7, 14 et 21 jours retombant sur un jour de fermeture reporté au mardi).
 * **Ce que j'ai changé :** Injection d'une `java.time.Clock` dans `ServiceEmprunt` (avec `Clock.systemDefaultZone()` par défaut), utilisation d'une `Clock.fixed` sur un jeudi dans `ServiceEmpruntTest`, et ajout d'un test dédié pour un emprunt effectué un lundi.
 * **Pourquoi / Ce qui m'a surpris :** Le comportement métier était déjà bon, mais l'appel direct à l'horloge système rendait les tests non déterministes selon le jour de la semaine.
+
+
+## MED-104 — Tests d'intégration en CI avec PostgreSQL 17
+
+* **Ce que j'ai trouvé :** Les tests d'intégration (`*IT.java`) sont conditionnés par la variable `MEDIATHEQUE_DB_URL` et nécessitent une instance PostgreSQL 17 active.
+* **Ce que j'ai changé :** Ajout du job `tests-integration` dans `ci.yml` dépendant de `tests-unitaires` (`needs`), avec un conteneur de service `postgres:17` équipé d'un health check `pg_isready`, et exécution via `./mvnw -B verify -DskipUTs`.
+* **Pourquoi / Ce qui m'a surpris :** Tester contre un vrai PostgreSQL garantit la fidélité SQL par rapport à la production. En revanche, si `MEDIATHEQUE_DB_URL` est supprimée par erreur, les tests passent en `Skipped` et le job reste vert sans alerter.
