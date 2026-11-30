@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Scan des dépendances avec Trivy
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984f69cba8f19 # 0.35.0
+        uses: aquasecurity/trivy-action@1f0aa582c8c8f5f7639610d6d38baddfea4fdcee
         with:
           scan-type: 'fs'
           scan-ref: '.'
