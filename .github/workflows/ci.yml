@@ -47,3 +47,15 @@ jobs:
           MEDIATHEQUE_DB_USER: mediatheque
           MEDIATHEQUE_DB_PASSWORD: mediatheque
         run: ./mvnw -B verify -DskipUTs
+
+  securite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scan des dépendances avec Trivy
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984f69cba8f19 # 0.35.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
