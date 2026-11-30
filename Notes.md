@@ -31,3 +31,9 @@
 * **Pourquoi / Ce qui m'a surpris :** Sans protection de branche, une CI rouge reste purement informative et n'empêche pas de merger du code cassé ou vulnérable sur `main`.
 
 ![Preuve blocage merge PR rouge](docs/preuve-ruleset.png)
+
+## MED-106 — Cache Maven et matrice multi-OS (Ubuntu & Windows)
+
+* **Ce que j'ai trouvé :** Sans cache, chaque exécution retéléchargeait toutes les dépendances depuis Maven Central, et la CI ne couvrait que Linux (`ubuntu-latest`).
+* **Ce que j'ai changé :** Ajout de `cache: 'maven'` sur `actions/setup-java` et configuration d'une matrice `os: [ubuntu-latest, windows-latest]` avec `fail-fast: false` sur `tests-unitaires`.
+* **Pourquoi / Ce qui m'a surpris :** Accélérer les retours développeurs tout en vérifiant les deux OS de l'équipe, sachant qu'une CI uniquement Windows n'aurait jamais détecté le bug de casse de MED-102.
